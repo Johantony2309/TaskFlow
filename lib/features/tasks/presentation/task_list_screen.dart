@@ -17,7 +17,9 @@ class TaskListScreen extends StatelessWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
-            onPressed: () => context.read<TasksViewModel>().loadTasks(),
+            onPressed: viewModel.isLoading
+                ? null
+                : () => context.read<TasksViewModel>().loadTasks(),
             tooltip: 'Actualizar',
           ),
         ],
@@ -27,9 +29,18 @@ class TaskListScreen extends StatelessWidget {
         child: _buildBody(context, viewModel),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => _navigateToForm(context),
+        onPressed: viewModel.isSaving ? null : () => _navigateToForm(context),
         tooltip: 'Nueva tarea',
-        child: const Icon(Icons.add),
+        child: viewModel.isSaving
+            ? const SizedBox(
+                height: 20,
+                width: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Colors.white,
+                ),
+              )
+            : const Icon(Icons.add),
       ),
     );
   }
@@ -67,7 +78,9 @@ class TaskListScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 ElevatedButton.icon(
-                  onPressed: () => context.read<TasksViewModel>().loadTasks(),
+                  onPressed: viewModel.isLoading
+                      ? null
+                      : () => context.read<TasksViewModel>().loadTasks(),
                   icon: const Icon(Icons.refresh),
                   label: const Text('Reintentar'),
                 ),
@@ -94,7 +107,9 @@ class TaskListScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 ElevatedButton.icon(
-                  onPressed: () => context.read<TasksViewModel>().loadTasks(),
+                  onPressed: viewModel.isLoading
+                      ? null
+                      : () => context.read<TasksViewModel>().loadTasks(),
                   icon: const Icon(Icons.refresh),
                   label: const Text('Actualizar'),
                 ),
@@ -120,7 +135,9 @@ class TaskListScreen extends StatelessWidget {
             title: Text(task.title),
             subtitle: Text('Prioridad: ${task.priority}'),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push('/task/${task.id}'),
+            onTap: viewModel.isSaving
+                ? null
+                : () => context.push('/task/${task.id}'),
           ),
         );
       },

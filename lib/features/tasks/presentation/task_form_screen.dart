@@ -40,6 +40,9 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
+    final viewModel = context.read<TasksViewModel>();
+    if (viewModel.isSaving) return;
+
     setState(() => _isSubmitting = true);
 
     final draft = TaskDraft(
@@ -48,7 +51,6 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
       priority: _priority,
     );
 
-    final viewModel = context.read<TasksViewModel>();
     final task = Task(
       id: 0,
       title: draft.title,
@@ -72,9 +74,12 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
         Navigator.pop(context, true);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('No se pudo crear la tarea'),
-            duration: Duration(seconds: 2),
+          SnackBar(
+            content: Text(
+              viewModel.errorMessage ?? 'No se pudo crear la tarea',
+            ),
+            duration: const Duration(seconds: 3),
+            backgroundColor: Colors.red,
           ),
         );
       }
@@ -83,6 +88,9 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final viewModel = context.watch<TasksViewModel>();
+    final isSaving = viewModel.isSaving || _isSubmitting;
+
     return Scaffold(
       appBar: AppBar(title: const Text('Nueva tarea')),
       body: Padding(
@@ -100,12 +108,14 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                   }
                   return null;
                 },
+                enabled: !isSaving,
               ),
               const SizedBox(height: 16),
               TextFormField(
                 controller: _descriptionController,
                 decoration: const InputDecoration(labelText: 'Descripción'),
                 maxLines: 3,
+                enabled: !isSaving,
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
@@ -116,12 +126,14 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                   DropdownMenuItem(value: 'Media', child: Text('Media')),
                   DropdownMenuItem(value: 'Baja', child: Text('Baja')),
                 ],
-                onChanged: (value) => setState(() => _priority = value!),
+                onChanged: isSaving
+                    ? null
+                    : (value) => setState(() => _priority = value!),
               ),
               const SizedBox(height: 24),
               FilledButton(
-                onPressed: _isSubmitting ? null : _submit,
-                child: _isSubmitting
+                onPressed: isSaving ? null : _submit,
+                child: isSaving
                     ? const SizedBox(
                         height: 20,
                         width: 20,
@@ -129,6 +141,14 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                       )
                     : const Text('Guardar'),
               ),
+              if (viewModel.errorMessage != null && !isSaving) ...[
+                const SizedBox(height: 16),
+                Text(
+                  viewModel.errorMessage!,
+                  style: const TextStyle(color: Colors.red),
+                  textAlign: TextAlign.center,
+                ),
+              ],
             ],
           ),
         ),

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../data/task_repository.dart';
 import '../domain/task.dart';
+import '../../../core/task_failure.dart';
 
 class TasksViewModel extends ChangeNotifier {
   TasksViewModel(this._repository);
@@ -9,6 +10,7 @@ class TasksViewModel extends ChangeNotifier {
   final TaskRepository _repository;
   List<Task> _tasks = [];
   bool isLoading = false;
+  bool isSaving = false;
   String? errorMessage;
 
   List<Task> get tasks => List.unmodifiable(_tasks);
@@ -24,6 +26,10 @@ class TasksViewModel extends ChangeNotifier {
 
     try {
       _tasks = await _repository.getTasks();
+    } on TaskFailure catch (e) {
+      errorMessage = e.message;
+      _tasks = [];
+      debugPrint('Error al cargar tareas: $e');
     } catch (error) {
       errorMessage = 'No se pudieron cargar las tareas.';
       _tasks = [];
@@ -43,6 +49,8 @@ class TasksViewModel extends ChangeNotifier {
   }
 
   void toggleCompleted(int id) {
+    if (isSaving) return;
+
     final current = findTask(id);
     if (current == null) return;
 
@@ -56,19 +64,27 @@ class TasksViewModel extends ChangeNotifier {
   }
 
   Future<bool> createTask(Task task) async {
-    isLoading = true;
+    if (isSaving) return false;
+
+    isSaving = true;
     errorMessage = null;
     notifyListeners();
 
     try {
       final created = await _repository.createTask(task);
       _tasks = [..._tasks, created];
-      isLoading = false;
+      isSaving = false;
       notifyListeners();
       return true;
+    } on TaskFailure catch (e) {
+      errorMessage = e.message;
+      isSaving = false;
+      notifyListeners();
+      debugPrint('Error al crear tarea: $e');
+      return false;
     } catch (error) {
       errorMessage = 'No se pudo crear la tarea.';
-      isLoading = false;
+      isSaving = false;
       notifyListeners();
       debugPrint('Error al crear tarea: $error');
       return false;
@@ -76,7 +92,9 @@ class TasksViewModel extends ChangeNotifier {
   }
 
   Future<bool> updateTask(Task task) async {
-    isLoading = true;
+    if (isSaving) return false;
+
+    isSaving = true;
     errorMessage = null;
     notifyListeners();
 
@@ -86,12 +104,18 @@ class TasksViewModel extends ChangeNotifier {
         for (final t in _tasks)
           if (t.id == task.id) updated else t,
       ];
-      isLoading = false;
+      isSaving = false;
       notifyListeners();
       return true;
+    } on TaskFailure catch (e) {
+      errorMessage = e.message;
+      isSaving = false;
+      notifyListeners();
+      debugPrint('Error al actualizar tarea: $e');
+      return false;
     } catch (error) {
       errorMessage = 'No se pudo actualizar la tarea.';
-      isLoading = false;
+      isSaving = false;
       notifyListeners();
       debugPrint('Error al actualizar tarea: $error');
       return false;
@@ -99,19 +123,27 @@ class TasksViewModel extends ChangeNotifier {
   }
 
   Future<bool> deleteTask(int id) async {
-    isLoading = true;
+    if (isSaving) return false;
+
+    isSaving = true;
     errorMessage = null;
     notifyListeners();
 
     try {
       await _repository.deleteTask(id);
       _tasks = _tasks.where((t) => t.id != id).toList();
-      isLoading = false;
+      isSaving = false;
       notifyListeners();
       return true;
+    } on TaskFailure catch (e) {
+      errorMessage = e.message;
+      isSaving = false;
+      notifyListeners();
+      debugPrint('Error al eliminar tarea: $e');
+      return false;
     } catch (error) {
       errorMessage = 'No se pudo eliminar la tarea.';
-      isLoading = false;
+      isSaving = false;
       notifyListeners();
       debugPrint('Error al eliminar tarea: $error');
       return false;

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import 'tasks_view_model.dart';
+import 'task_search_controls.dart';
 
 class TaskListScreen extends StatelessWidget {
   const TaskListScreen({super.key});
@@ -125,27 +126,55 @@ class TaskListScreen extends StatelessWidget {
       );
     }
 
-    return ListView.builder(
-      padding: const EdgeInsets.all(16),
-      itemCount: viewModel.tasks.length,
-      itemBuilder: (context, index) {
-        final task = viewModel.tasks[index];
-        return Card(
-          child: ListTile(
-            leading: Icon(
-              task.isCompleted
-                  ? Icons.check_circle
-                  : Icons.radio_button_unchecked,
+    return _buildListWithSearch(context, viewModel);
+  }
+
+  Widget _buildListWithSearch(BuildContext context, TasksViewModel viewModel) {
+    final visibleTasks = viewModel.visibleTasks;
+
+    return CustomScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      slivers: [
+        SliverToBoxAdapter(child: const TaskSearchControls()),
+        if (visibleTasks.isEmpty)
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(
+                  'No hay resultados para estos filtros.',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyLarge
+                      ?.copyWith(color: Colors.grey[600]),
+                ),
+              ),
             ),
-            title: Text(task.title),
-            subtitle: Text('Prioridad: ${task.priority}'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: viewModel.isSaving
-                ? null
-                : () => context.push('/task/${task.id}'),
+          )
+        else
+          SliverList(
+            delegate: SliverChildBuilderDelegate((context, index) {
+              final task = visibleTasks[index];
+              return Card(
+                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: ListTile(
+                  leading: Icon(
+                    task.isCompleted
+                        ? Icons.check_circle
+                        : Icons.radio_button_unchecked,
+                    color: task.isCompleted ? Colors.green : null,
+                  ),
+                  title: Text(task.title),
+                  subtitle: Text('Prioridad: ${task.priority}'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: viewModel.isSaving
+                      ? null
+                      : () => context.push('/task/${task.id}'),
+                ),
+              );
+            }, childCount: visibleTasks.length),
           ),
-        );
-      },
+      ],
     );
   }
 }

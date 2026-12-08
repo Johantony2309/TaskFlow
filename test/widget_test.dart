@@ -82,9 +82,18 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Mis tareas'), findsOneWidget);
-    expect(find.byType(ListView), findsOneWidget);
+    expect(find.byType(CustomScrollView), findsOneWidget);
     for (final task in demoTasks) {
-      await tester.scrollUntilVisible(find.text(task.title), 150);
+      await tester.scrollUntilVisible(
+        find.text(task.title),
+        150,
+        scrollable: find
+            .descendant(
+              of: find.byType(CustomScrollView),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
       await tester.tap(find.text(task.title));
       await tester.pumpAndSettle();
       expect(find.text('Detalle de tarea'), findsOneWidget);

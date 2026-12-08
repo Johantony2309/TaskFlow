@@ -13,7 +13,32 @@ class TasksViewModel extends ChangeNotifier {
   bool isSaving = false;
   String? errorMessage;
 
+  // Sesión 14: estado de búsqueda y filtro
+  String _query = '';
+  bool _onlyPending = false;
+
+  String get query => _query;
+  bool get onlyPending => _onlyPending;
+
   List<Task> get tasks => List.unmodifiable(_tasks);
+
+  // Sesión 14: getter que filtra sin modificar la lista original
+  List<Task> get visibleTasks {
+    var result = _tasks;
+
+    if (_query.isNotEmpty) {
+      final lowerQuery = _query.trim().toLowerCase();
+      result = result
+          .where((task) => task.title.toLowerCase().contains(lowerQuery))
+          .toList();
+    }
+
+    if (_onlyPending) {
+      result = result.where((task) => !task.isCompleted).toList();
+    }
+
+    return result;
+  }
 
   bool get isEmpty => !isLoading && errorMessage == null && _tasks.isEmpty;
 
@@ -148,5 +173,22 @@ class TasksViewModel extends ChangeNotifier {
       debugPrint('Error al eliminar tarea: $error');
       return false;
     }
+  }
+
+  // Sesión 14: métodos de filtro
+  void setQuery(String value) {
+    _query = value;
+    notifyListeners();
+  }
+
+  void setOnlyPending(bool value) {
+    _onlyPending = value;
+    notifyListeners();
+  }
+
+  void clearFilters() {
+    _query = '';
+    _onlyPending = false;
+    notifyListeners();
   }
 }

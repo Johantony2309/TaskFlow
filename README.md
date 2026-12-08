@@ -10,10 +10,10 @@ A few resources to get you started if this is your first Flutter project:
 
 - [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
 - [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+- [Flutter learning resources](https://flutter.dev/docs/resources)
 
 For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
+[online documentation](https://flutter.dev/docs), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
 
 ## Alcance de TaskFlow
@@ -195,4 +195,53 @@ flutter run
 dart format lib test
 flutter analyze
 flutter test
+```
+
+## Sesión 14: Búsqueda y filtrado de tareas
+
+Se añade funcionalidad de búsqueda y filtrado en la lista de tareas.
+
+### Nuevas características
+- **Búsqueda por título**: campo de texto que filtra las tareas en tiempo real sin distinguir mayúsculas/minúsculas y aplicando `trim()`.
+- **Filtro "Solo pendientes"**: interruptor (switch) que muestra únicamente las tareas no completadas.
+- **Botón "Limpiar filtros"**: restablece tanto la búsqueda como el filtro de pendientes.
+- **Mensaje de cero resultados**: cuando la combinación de filtros no coincide con ninguna tarea, se muestra "No hay resultados para estos filtros.".
+- **Accesibilidad**: tooltips descriptivos en todos los controles, iconos identificativos, y soporte para texto grande sin desbordamiento.
+
+### Cambios principales
+- `TasksViewModel` añade:
+  - `String query` y `bool onlyPending` para el estado de los filtros.
+  - Getter `visibleTasks` que devuelve la lista filtrada sin modificar `_tasks` original.
+  - Métodos `setQuery(String)`, `setOnlyPending(bool)`, `clearFilters()` con `notifyListeners()`.
+- Nuevo widget `TaskSearchControls` (`lib/features/tasks/presentation/task_search_controls.dart`):
+  - `StatefulWidget` con `TextEditingController` y `dispose()`.
+  - Campo "Buscar por título" con icono de limpieza interno.
+  - `SwitchListTile` "Solo pendientes" con icono secundario.
+  - Botón "Limpiar filtros" deshabilitado cuando no hay filtros activos.
+- `TaskListScreen` integra los controles usando `CustomScrollView` con `SliverToBoxAdapter` y `SliverList` para evitar overflow y mantener `RefreshIndicator`.
+- Se conservan todas las ramas de estado: carga, error, lista vacía remota, y lista con resultados.
+
+### Cómo usar los filtros
+1. Escriba en el campo "Buscar por título" para filtrar tareas que contengan ese texto (insensible a mayúsculas).
+2. Active "Solo pendientes" para ocultar tareas completadas.
+3. Ambos filtros se combinan (AND lógico).
+4. Pulse "Limpiar filtros" para restablecer la vista completa.
+5. Los filtros persisten mientras no se limpien ni se recargue la lista desde la API.
+
+### Pruebas añadidas (sesión 14)
+- Búsqueda sin distinguir mayúsculas/minúsculas.
+- Filtro de tareas pendientes.
+- Combinación de búsqueda y filtro.
+- Cero coincidencias muestra mensaje adecuado.
+- Restauración de la lista completa con `clearFilters()`.
+- Verificación de que los datos originales del repositorio no se modifican.
+
+### Comandos de calidad actualizados
+```sh
+flutter pub get
+flutter run
+dart format lib test
+flutter analyze
+flutter test
+flutter build web --no-tree-shake-icons --no-wasm-dry-run
 ```

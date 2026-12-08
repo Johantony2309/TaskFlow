@@ -77,7 +77,7 @@ void main() {
     await tester.pumpWidget(
       ChangeNotifierProvider<TasksViewModel>(
         create: (_) => viewModel,
-        child: const TaskFlowApp(),
+        child: MaterialApp.router(routerConfig: appRouter),
       ),
     );
     await tester.pumpAndSettle();

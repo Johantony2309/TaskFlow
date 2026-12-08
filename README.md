@@ -159,3 +159,40 @@ flutter analyze
 flutter test
 flutter build web --no-tree-shake-icons --no-wasm-dry-run
 ```
+
+## Sesión 13: Preferencias de usuario
+
+Se añade una pantalla de configuración (`/settings`) donde el usuario puede
+establecer su nombre. El nombre se guarda localmente en el dispositivo mediante
+`shared_preferences` (clave `user_name`). **No es una sesión autenticada**: no
+hay inicio de sesión, tokens ni backend de usuarios. El nombre es solo una
+preferencia local para personalizar la interfaz; se muestra como valor por
+defecto "Estudiante" y persiste entre reinicios completos de la aplicación (no
+hot reload).
+
+### Cambios principales
+- Dependencia `shared_preferences` (versión async).
+- `UserPreferences` en `lib/core/user_preferences.dart` encapsula la lectura/escritura.
+- `SettingsScreen` en `lib/core/settings_screen.dart` con carga asíncrona, campo de texto,
+  botón Guardar, `SnackBar` de confirmación y comprobaciones de `mounted`.
+- Ruta `/settings` registrada en `appRouter`.
+- Botón "Configuración" (icono `settings`) en el `AppBar` de la lista, junto a "Actualizar".
+- Proveedor `UserPreferences` añadido en `TaskFlowApp` (MultiProvider).
+
+### Verificación manual
+1. Abrir la app, ir a Configuración, cambiar el nombre a "Juan", pulsar Guardar.
+2. Cerrar la app completamente (no hot reload, sino matar el proceso).
+3. Volver a abrir la app, ir a Configuración: el campo debe mostrar "Juan".
+
+### Pruebas
+Se mantienen las 18 pruebas de la sesión 12. Se añaden pruebas para
+`UserPreferences` (lectura/escritura) y para la navegación a `/settings`.
+
+### Comandos de calidad
+```sh
+flutter pub get
+flutter run
+dart format lib test
+flutter analyze
+flutter test
+```

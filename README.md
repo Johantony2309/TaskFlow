@@ -245,3 +245,80 @@ flutter analyze
 flutter test
 flutter build web --no-tree-shake-icons --no-wasm-dry-run
 ```
+
+---
+
+## Sesión 15: Documentación y preparación de entrega
+
+### Objetivo
+TaskFlow es una aplicación Flutter para organizar tareas académicas, consultar pendientes y gestionar actividades.
+
+### Requisitos
+- Flutter SDK y Dart.
+- Visual Studio Code o Android Studio.
+- Android SDK y emulador o dispositivo físico para Android.
+- Navegador compatible con Flutter Web.
+- Conexión a Internet para consultar JSONPlaceholder.
+
+### Instalación
+```sh
+git clone https://github.com/Johantony2309/TaskFlow.git
+cd TaskFlow
+flutter pub get
+flutter run
+```
+
+Para ejecutar en Chrome:
+```sh
+flutter run -d chrome
+```
+
+### Arquitectura
+La aplicación utiliza MVVM y Provider:
+
+Vista -> ViewModel -> Repository -> TaskApiService -> API
+
+- lib/main.dart: entrada de la aplicación.
+- lib/app/taskflow_app.dart: configuración de la aplicación y navegación.
+- lib/core/: tema, manejo de errores y preferencias.
+- lib/features/tasks/domain/task.dart: modelo Task.
+- lib/features/tasks/data/: repositorios y servicio HTTP.
+- lib/features/tasks/presentation/: pantallas, controles y ViewModel.
+- test/: pruebas automatizadas.
+
+### Funcionalidades
+- Consultar la lista y el detalle de tareas.
+- Crear, editar y eliminar tareas.
+- Mostrar errores y permitir reintentar la carga.
+- Buscar por título y filtrar tareas pendientes.
+- Limpiar los filtros.
+- Guardar localmente el nombre mostrado del usuario.
+
+### API y limitaciones
+TaskFlow consulta JSONPlaceholder:
+
+https://jsonplaceholder.typicode.com/todos?userId=1
+
+Los datos remotos incluyen userId, id, title y completed.
+JSONPlaceholder es una API de pruebas y no garantiza persistencia real de las operaciones de escritura.
+La aplicación no dispone de autenticación real de usuarios.
+
+### Verificación
+```sh
+flutter pub get
+dart format lib test
+flutter analyze
+flutter test
+```
+
+Como comprobación adicional del código:
+```sh
+dart analyze lib test
+```
+
+En esta revisión se aprobaron 31 pruebas y dart analyze lib test no encontró problemas.
+flutter analyze presentó un fallo del servidor de análisis, por lo que no se considera aprobado ese comando.
+
+### Evidencias para la entrega
+Incluir capturas de la lista, el detalle, el formulario, los errores, los filtros y las preferencias.
+Las secciones anteriores del README se conservan como documentación histórica del desarrollo.
